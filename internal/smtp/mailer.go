@@ -3,6 +3,7 @@ package smtp
 import (
 	"bytes"
 	"crypto/tls"
+	"crypto/x509"
 	"embed"
 	"encoding/base64"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	"net/mail"
 	"net/smtp"
 	"net/textproto"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -38,23 +40,26 @@ type messageData struct {
 }
 
 type Mailer struct {
-	cfgManager   *config.ConfigManager
-	clusterName  string
-	dashboardURL string
-	sem          chan struct{}
+	cfgManager         *config.ConfigManager
+	clusterName        string
+	dashboardURL       string
+	caCertPath         string
+	insecureSkipVerify bool
+	sem                chan struct{}
 }
 
-func NewMailer(cm *config.ConfigManager, clusterName, dashboardURL string) *Mailer {
+func NewMailer(cm *config.ConfigManager, clusterName, dashboardURL, caCertPath string, insecureSkipVerify bool) *Mailer {
 	return &Mailer{
-		cfgManager:   cm,
-		clusterName:  clusterName,
-		dashboardURL: dashboardURL,
-		sem:          make(chan struct{}, maxConcurrentMails),
+		cfgManager:         cm,
+		clusterName:        clusterName,
+		dashboardURL:       dashboardURL,
+		caCertPath:         caCertPath,
+		insecureSkipVerify: insecureSkipVerify,
+		sem:                make(chan struct{}, maxConcurrentMails),
 	}
 }
 
-func (m *Mailer) SendNotification(emails []string, action map[string]string, saName, namespace, ownerName string, kubeconfig []byte) error {
-	cfg := m.cfgManager.Get()
+func validateNotification(cfg config.SMTPConfig, emails []string, action map[string]string, kubeconfig []byte) error {
 	if cfg.Host == "" || cfg.Port == 0 || cfg.From == "" {
 		return fmt.Errorf("SMTP configuration is not initialized")
 	}
@@ -74,6 +79,14 @@ func (m *Mailer) SendNotification(emails []string, action map[string]string, saN
 	}
 	if action["eng"] == "create" && len(kubeconfig) == 0 {
 		return fmt.Errorf("kubeconfig attachment is required for ServiceAccount creation")
+	}
+	return nil
+}
+
+func (m *Mailer) SendNotification(emails []string, action map[string]string, saName, namespace, ownerName string, kubeconfig []byte) error {
+	cfg := m.cfgManager.Get()
+	if err := validateNotification(cfg, emails, action, kubeconfig); err != nil {
+		return err
 	}
 	if ownerName == "" {
 		ownerName = "User"
@@ -105,7 +118,11 @@ func (m *Mailer) SendNotification(emails []string, action map[string]string, saN
 	defer func() { _ = client.Close() }()
 
 	if ok, _ := client.Extension("STARTTLS"); ok {
-		if err := client.StartTLS(&tls.Config{ServerName: cfg.Host, MinVersion: tls.VersionTLS12}); err != nil {
+		tlsConfig, err := m.tlsConfig(cfg.Host)
+		if err != nil {
+			return fmt.Errorf("build SMTP TLS config: %w", err)
+		}
+		if err := client.StartTLS(tlsConfig); err != nil {
 			return fmt.Errorf("start SMTP TLS session: %w", err)
 		}
 	}
@@ -144,6 +161,34 @@ func (m *Mailer) SendNotification(emails []string, action map[string]string, saN
 		return fmt.Errorf("finish SMTP session: %w", err)
 	}
 	return nil
+}
+
+func (m *Mailer) tlsConfig(serverName string) (*tls.Config, error) {
+	tlsCfg := &tls.Config{
+		ServerName:         serverName,
+		MinVersion:         tls.VersionTLS12,
+		InsecureSkipVerify: m.insecureSkipVerify,
+	}
+	if m.caCertPath == "" {
+		return tlsCfg, nil
+	}
+
+	pool := x509.NewCertPool()
+	for path := range strings.SplitSeq(m.caCertPath, ",") {
+		path = strings.TrimSpace(path)
+		if path == "" {
+			continue
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return nil, fmt.Errorf("read SMTP CA certificate %q: %w", path, err)
+		}
+		if !pool.AppendCertsFromPEM(data) {
+			return nil, fmt.Errorf("no valid PEM certificates found in %q", path)
+		}
+	}
+	tlsCfg.RootCAs = pool
+	return tlsCfg, nil
 }
 
 func buildMessage(from string, emails []string, action map[string]string, saName, ownerName string, kubeconfig []byte, clusterName, dashboardURL string) (string, error) {

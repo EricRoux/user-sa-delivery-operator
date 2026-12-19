@@ -67,6 +67,8 @@ The generated ClusterRole is bound with a namespaced RoleBinding. It grants `get
 | `KUBE_API_SERVER` | No | In-cluster API endpoint | Server URL written to generated kubeconfig files |
 | `KUBE_DASHBOARD_URL` | No | Empty | Dashboard link included in creation emails when set |
 | `WEB_UI_ADDR` | No | `:8080` | Web interface listen address |
+| `SMTP_CA_CERT_PATH` | No | Empty | Comma-separated paths to PEM CA certificates trusted for SMTP STARTTLS |
+| `SMTP_TLS_INSECURE` | No | `false` | Set to `true` to disable SMTP TLS certificate verification (not recommended) |
 
 The Kustomize Deployment obtains namespace values through the Downward API. Helm values can override all environment variables.
 

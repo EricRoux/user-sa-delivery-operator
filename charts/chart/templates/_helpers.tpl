@@ -99,3 +99,15 @@ It is read from manager.envOverrides, then manager.env, and defaults to smtp-con
 {{- end -}}
 {{- $name -}}
 {{- end -}}
+
+{{/*
+Return the container path to the SMTP CA certificate.
+When smtp.tls.caCertSecret is set, the certificate is mounted under /etc/smtp/certs.
+*/}}
+{{- define "user-sa-delivery-operator.smtpCACertPath" -}}
+{{- if .Values.smtp.tls.caCertSecret -}}
+{{- printf "/etc/smtp/certs/%s" .Values.smtp.tls.caCertKey -}}
+{{- else -}}
+{{- .Values.smtp.tls.caCertPath -}}
+{{- end -}}
+{{- end -}}

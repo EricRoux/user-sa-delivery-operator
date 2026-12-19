@@ -242,7 +242,7 @@ spec:
           value: ""
         - name: WEB_UI_ADDR
           value: :8080
-        image: ericroux/user-sa-delivery-operator:v0.1.1
+        image: ericroux/user-sa-delivery-operator:v0.1.2
         livenessProbe:
           httpGet:
             path: /healthz

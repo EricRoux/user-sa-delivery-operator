@@ -26,7 +26,7 @@ func TestSendNotification(t *testing.T) {
 	manager.Update(config.SMTPConfig{
 		Host: "127.0.0.1", Port: server.Port(), From: "sender@example.com",
 	})
-	mailer := NewMailer(manager, "test-cluster", "https://dashboard.example.com")
+	mailer := NewMailer(manager, "test-cluster", "https://dashboard.example.com", "", false)
 	action := map[string]string{testActionKey: testActionCreate}
 
 	if err := mailer.SendNotification(
@@ -59,7 +59,7 @@ func TestSendNotification(t *testing.T) {
 }
 
 func TestSendNotificationValidatesConfigurationAndRecipient(t *testing.T) {
-	mailer := NewMailer(config.NewConfigManager(), "test-cluster", "")
+	mailer := NewMailer(config.NewConfigManager(), "test-cluster", "", "", false)
 	action := map[string]string{testActionKey: testActionCreate}
 	if err := mailer.SendNotification([]string{testRecipient}, action, "application", testNamespace, "", nil); err == nil {
 		t.Fatal("SendNotification() with empty configuration returned nil error")
@@ -67,7 +67,7 @@ func TestSendNotificationValidatesConfigurationAndRecipient(t *testing.T) {
 
 	manager := config.NewConfigManager()
 	manager.Update(config.SMTPConfig{Host: "127.0.0.1", Port: 1025, From: "sender@example.com"})
-	mailer = NewMailer(manager, "test-cluster", "https://dashboard.example.com")
+	mailer = NewMailer(manager, "test-cluster", "https://dashboard.example.com", "", false)
 	if err := mailer.SendNotification([]string{"invalid"}, action, "application", testNamespace, "", nil); err == nil {
 		t.Fatal("SendNotification() with invalid recipient returned nil error")
 	}

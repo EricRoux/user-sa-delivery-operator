@@ -154,6 +154,29 @@ smtp:
   password: ""
   from: sender@example.com
 
+  ## TLS options for STARTTLS connections.
+  ##
+  tls:
+    ## Path to one or more PEM CA certificates inside the container.
+    ## Multiple paths can be separated by commas.
+    ## Ignored when caCertSecret is set.
+    ##
+    caCertPath: ""
+
+    ## Skip TLS certificate verification (insecure, only for testing).
+    ##
+    insecureSkipVerify: false
+
+    ## Name of an existing Secret containing a custom CA certificate.
+    ## When set, the Secret is mounted into the manager container and
+    ## SMTP_CA_CERT_PATH is pointed at it automatically.
+    ##
+    caCertSecret: ""
+
+    ## Key inside caCertSecret that holds the certificate.
+    ##
+    caCertKey: ca.crt
+
 ## RBAC configuration
 ##
 rbac:
