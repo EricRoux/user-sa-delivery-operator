@@ -200,8 +200,8 @@ The HTTP server has read, write, header, and idle timeouts, security headers, an
 ### 11.1. Kustomize
 
 ```sh
-make docker-build docker-push IMG=<registry>/user-sa-delivery-operator:<tag>
-make deploy IMG=<registry>/user-sa-delivery-operator:<tag>
+make docker-build docker-push IMG=ericroux/user-sa-delivery-operator:<tag>
+make deploy IMG=ericroux/user-sa-delivery-operator:<tag>
 ```
 
 The default namespace is `user-sa-delivery-operator-system`.
@@ -213,7 +213,7 @@ The chart is located at `charts/chart`. It includes the Deployment, ServiceAccou
 ```sh
 helm install user-sa-delivery-operator ./charts/chart \
   --namespace user-sa-delivery-operator-system --create-namespace \
-  --set manager.image.repository=<registry>/user-sa-delivery-operator \
+  --set manager.image.repository=ericroux/user-sa-delivery-operator \
   --set manager.image.tag=<tag>
 ```
 

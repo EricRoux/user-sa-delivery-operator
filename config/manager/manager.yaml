@@ -63,7 +63,7 @@ spec:
         args:
           - --leader-elect
           - --health-probe-bind-address=:8081
-        image: controller:latest
+        image: ericroux/user-sa-delivery-operator:v0.1.1
         name: manager
         env:
         - name: TARGET_NAMESPACE

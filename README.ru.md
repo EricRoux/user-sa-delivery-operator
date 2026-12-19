@@ -89,8 +89,8 @@ kubectl port-forward service/user-sa-delivery-operator-web-ui 8080:80 \
 
 ```sh
 make build
-make docker-build docker-push IMG=<registry>/user-sa-delivery-operator:<tag>
-make deploy IMG=<registry>/user-sa-delivery-operator:<tag>
+make docker-build docker-push IMG=ericroux/user-sa-delivery-operator:<tag>
+make deploy IMG=ericroux/user-sa-delivery-operator:<tag>
 ```
 
 По умолчанию используется `user-sa-delivery-operator-system`. После настройки SMTP и получателя примените примеры:
@@ -110,7 +110,7 @@ make undeploy
 ```sh
 helm install user-sa-delivery-operator ./charts/chart \
   --namespace user-sa-delivery-operator-system --create-namespace \
-  --set manager.image.repository=<registry>/user-sa-delivery-operator \
+  --set manager.image.repository=ericroux/user-sa-delivery-operator \
   --set manager.image.tag=<tag> \
   --set manager.envOverrides.CLUSTER_NAME=<cluster-name> \
   --set manager.envOverrides.KUBE_API_SERVER=<public-api-endpoint> \

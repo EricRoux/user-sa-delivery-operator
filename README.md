@@ -89,8 +89,8 @@ Requirements: Go 1.27.5+, Docker, kubectl, and Kind for E2E tests.
 
 ```sh
 make build
-make docker-build docker-push IMG=<registry>/user-sa-delivery-operator:<tag>
-make deploy IMG=<registry>/user-sa-delivery-operator:<tag>
+make docker-build docker-push IMG=ericroux/user-sa-delivery-operator:<tag>
+make deploy IMG=ericroux/user-sa-delivery-operator:<tag>
 ```
 
 The default namespace is `user-sa-delivery-operator-system`. After configuring the SMTP endpoint and recipient, apply the examples:
@@ -110,7 +110,7 @@ make undeploy
 ```sh
 helm install user-sa-delivery-operator ./charts/chart \
   --namespace user-sa-delivery-operator-system --create-namespace \
-  --set manager.image.repository=<registry>/user-sa-delivery-operator \
+  --set manager.image.repository=ericroux/user-sa-delivery-operator \
   --set manager.image.tag=<tag> \
   --set manager.envOverrides.CLUSTER_NAME=<cluster-name> \
   --set manager.envOverrides.KUBE_API_SERVER=<public-api-endpoint> \

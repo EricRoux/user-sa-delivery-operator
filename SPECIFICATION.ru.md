@@ -198,8 +198,8 @@ HTTP-сервер имеет таймауты, security headers и graceful shut
 ### 11.1. Kustomize
 
 ```sh
-make docker-build docker-push IMG=<registry>/user-sa-delivery-operator:<tag>
-make deploy IMG=<registry>/user-sa-delivery-operator:<tag>
+make docker-build docker-push IMG=ericroux/user-sa-delivery-operator:<tag>
+make deploy IMG=ericroux/user-sa-delivery-operator:<tag>
 ```
 
 Namespace по умолчанию: `user-sa-delivery-operator-system`.
@@ -211,7 +211,7 @@ Chart находится в `charts/chart` и содержит Deployment, Servi
 ```sh
 helm install user-sa-delivery-operator ./charts/chart \
   --namespace user-sa-delivery-operator-system --create-namespace \
-  --set manager.image.repository=<registry>/user-sa-delivery-operator \
+  --set manager.image.repository=ericroux/user-sa-delivery-operator \
   --set manager.image.tag=<tag>
 ```
 
