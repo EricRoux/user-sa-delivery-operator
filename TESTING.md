@@ -41,7 +41,7 @@ Replace `<your-kind-cluster>` with your actual cluster name before running the c
 
 ```sh
 export KIND_CLUSTER=<your-kind-cluster>
-export IMG=ericroux/user-sa-delivery-operator:v0.1.1
+export IMG=ericroux/user-sa-delivery-operator:v0.1.2
 export NS=user-sa-delivery-operator-system
 
 kubectl config use-context "kind-$KIND_CLUSTER"

@@ -31,7 +31,7 @@ import (
 	"github.com/EricRoux/user-sa-delivery-operator/test/utils"
 )
 
-var managerImage = "ericroux/user-sa-delivery-operator:v0.1.1"
+var managerImage = "ericroux/user-sa-delivery-operator:v0.1.2"
 
 func TestE2E(t *testing.T) {
 	RegisterFailHandler(Fail)
