@@ -243,3 +243,20 @@ make test-e2e
 helm lint charts/chart
 helm template test-release charts/chart --namespace team-a
 ```
+
+## 13. Процесс разработки
+
+Ветка `main` защищена в GitHub: прямые пуши запрещены, любые изменения вносятся через feature-ветки и pull request.
+
+Типичный flow:
+
+1. Создать feature-ветку от `main`:
+   ```sh
+   git checkout -b feature/<short-description>
+   ```
+2. Внести изменения, локально запустить `make lint` и `make test`.
+3. Запушить ветку и открыть pull request в `main`.
+4. Дождаться прохождения обязательных проверок GitHub Actions (lint, unit tests, e2e, Helm).
+5. Слить только после ревью и зелёного CI.
+
+Это правило распространяется на все изменения в репозитории: код, манифесты, Helm chart, документацию и CI workflows.

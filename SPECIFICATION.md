@@ -254,3 +254,20 @@ The suite creates an isolated Kind cluster and MailHog, then verifies manager re
 helm lint charts/chart
 helm template test-release charts/chart --namespace team-a
 ```
+
+## 13. Development workflow
+
+The `main` branch is protected in GitHub: direct pushes are blocked and every change must go through a feature branch and a pull request.
+
+Typical flow:
+
+1. Create a feature branch from `main`:
+   ```sh
+   git checkout -b feature/<short-description>
+   ```
+2. Make changes, run `make lint` and `make test` locally.
+3. Push the branch and open a pull request against `main`.
+4. Wait for the required GitHub Actions checks (lint, unit tests, e2e, Helm) to pass.
+5. Merge only after review and green CI.
+
+This rule applies to all repository changes: code, manifests, Helm chart, documentation, and CI workflows.
