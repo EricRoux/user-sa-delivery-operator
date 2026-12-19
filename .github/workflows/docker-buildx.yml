@@ -16,12 +16,20 @@ jobs:
     name: Build and push multi-arch image
     runs-on: ubuntu-latest
     env:
-      IMG: ericroux/user-sa-delivery-operator:${{ github.ref_name }}
+      REGISTRY: ericroux
+      IMAGE_NAME: user-sa-delivery-operator
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Extract version
+        id: meta
+        run: |
+          VERSION=$(grep '^version:' charts/chart/Chart.yaml | sed 's/.*: *//')
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building version $VERSION and latest"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -36,4 +44,6 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push
+        env:
+          IMG_TAGS: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.VERSION }} ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
         run: make docker-buildx
