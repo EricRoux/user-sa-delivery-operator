@@ -36,5 +36,4 @@ go.work
 *.key
 *.p12
 
-# Agent guide is project-local
-AGENTS.md
+
