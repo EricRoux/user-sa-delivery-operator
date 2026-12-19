@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smtp-config
+  namespace: user-sa-delivery-operator-system
+data:
+  host: smtp.example.com
+  port: "587"
+  username: sender@example.com
+  password: "<password>"
+  from: sender@example.com

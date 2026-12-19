@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ServiceAccount delivery</title>
+  <style>
+    body { font-family: sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: .75rem; text-align: left; }
+    button { cursor: pointer; padding: .4rem .8rem; }
+    .notice { color: #176b2c; }
+  </style>
+</head>
+<body>
+  <h1>ServiceAccount delivery</h1>
+  <p>Resend a newly generated kubeconfig to the ServiceAccount owner.</p>
+  {{ if .Sent }}<p class="notice">The notification was sent.</p>{{ end }}
+  {{ if .Users }}
+  <table>
+    <thead><tr><th>ServiceAccount</th><th>Owner</th><th>Email</th><th>Action</th></tr></thead>
+    <tbody>
+    {{ range .Users }}
+      <tr>
+        <td>{{ .Name }}</td>
+        <td>{{ .OwnerName }}</td>
+        <td>{{ .Email }}</td>
+        <td>
+          <form method="post" action="/resend">
+            <input type="hidden" name="namespace" value="{{ .Namespace }}">
+            <input type="hidden" name="name" value="{{ .Name }}">
+            <button type="submit">Resend kubeconfig</button>
+          </form>
+        </td>
+      </tr>
+    {{ end }}
+    </tbody>
+  </table>
+  {{ else }}
+  <p>No ServiceAccounts with an owner-email annotation were found.</p>
+  {{ end }}
+</body>
+</html>
