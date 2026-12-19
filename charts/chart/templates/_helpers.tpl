@@ -61,3 +61,26 @@ When disabled, serviceAccount.name must be set; use "default" to pick the namesp
 {{- required "serviceAccount.name is required when serviceAccount.enabled=false (set name: default explicitly to use the namespace default ServiceAccount)" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Return the configured WEB_UI_ADDR value.
+It is read from manager.envOverrides, then manager.env, and defaults to :<manager.webUI.port>.
+*/}}
+{{- define "user-sa-delivery-operator.webUIAddr" -}}
+{{- $addr := printf ":%v" .Values.manager.webUI.port -}}
+{{- range .Values.manager.env -}}
+{{- if eq .name "WEB_UI_ADDR" -}}{{ $addr = .value }}{{- end -}}
+{{- end -}}
+{{- if and (kindIs "map" .Values.manager.envOverrides) (hasKey .Values.manager.envOverrides "WEB_UI_ADDR") -}}
+{{- $addr = index .Values.manager.envOverrides "WEB_UI_ADDR" -}}
+{{- end -}}
+{{- $addr -}}
+{{- end -}}
+
+{{/*
+Return the numeric port extracted from WEB_UI_ADDR.
+*/}}
+{{- define "user-sa-delivery-operator.webUIPort" -}}
+{{- $addr := include "user-sa-delivery-operator.webUIAddr" . -}}
+{{- regexFind "[0-9]+$" $addr | default "8080" -}}
+{{- end -}}

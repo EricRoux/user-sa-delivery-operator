@@ -14,7 +14,7 @@ spec:
   - name: http
     port: 80
     protocol: TCP
-    targetPort: 8080
+    targetPort: {{ include "user-sa-delivery-operator.webUIPort" . | int }}
   selector:
     app.kubernetes.io/name: {{ include "user-sa-delivery-operator.name" . }}
     control-plane: controller-manager

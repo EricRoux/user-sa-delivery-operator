@@ -89,20 +89,27 @@ spec:
         {{- end }}
         command:
         - /manager
+        {{- $webUIOverridden := false }}
+        {{- range .Values.manager.env }}
+        {{- if eq .name "WEB_UI_ADDR" }}{{ $webUIOverridden = true }}{{ end }}
+        {{- end }}
+        {{- if and (kindIs "map" .Values.manager.envOverrides) (hasKey .Values.manager.envOverrides "WEB_UI_ADDR") }}
+        {{- $webUIOverridden = true }}
+        {{- end }}
         env:
-        {{- if or .Values.manager.env (and (kindIs "map" .Values.manager.envOverrides) (not (empty .Values.manager.envOverrides))) }}
-          {{- if .Values.manager.env }}
-          {{- toYaml .Values.manager.env | nindent 10 }}
-          {{- end }}
-          {{- if kindIs "map" .Values.manager.envOverrides }}
-          {{- range $k, $v := .Values.manager.envOverrides }}
+        {{- if .Values.manager.env }}
+        {{- toYaml .Values.manager.env | nindent 10 }}
+        {{- end }}
+        {{- if kindIs "map" .Values.manager.envOverrides }}
+        {{- range $k, $v := .Values.manager.envOverrides }}
           - name: {{ $k }}
             value: {{ $v | quote }}
-          {{ end }}
-          {{- end }}
-          {{- else }}
-          []
-          {{- end }}
+        {{ end }}
+        {{- end }}
+        {{- if not $webUIOverridden }}
+          - name: WEB_UI_ADDR
+            value: ":{{ .Values.manager.webUI.port }}"
+        {{- end }}
         image: "{{ .Values.manager.image.repository | default "controller" }}{{- if not (contains "@" (.Values.manager.image.repository | default "controller")) }}:{{ .Values.manager.image.tag | default .Chart.AppVersion }}{{- end }}"
         {{- with .Values.manager.image.pullPolicy }}
         imagePullPolicy: {{ . }}
@@ -115,7 +122,7 @@ spec:
           periodSeconds: 20
         name: manager
         ports:
-        - containerPort: 8080
+        - containerPort: {{ include "user-sa-delivery-operator.webUIPort" . | int }}
           name: web-ui
           protocol: TCP
         - containerPort: {{ .Values.manager.healthProbe.port }}
