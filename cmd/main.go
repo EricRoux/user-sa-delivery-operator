@@ -253,7 +253,9 @@ func main() {
 	}
 
 	configManager := operatorconfig.NewConfigManager()
-	mailer := operatorsmtp.NewMailer(configManager, clusterName, dashboardURL)
+	smtpCACertPath := strings.TrimSpace(os.Getenv("SMTP_CA_CERT_PATH"))
+	smtpTLSSkipVerify := strings.EqualFold(strings.TrimSpace(os.Getenv("SMTP_TLS_INSECURE")), "true")
+	mailer := operatorsmtp.NewMailer(configManager, clusterName, dashboardURL, smtpCACertPath, smtpTLSSkipVerify)
 	kubeClient, err := kubernetes.NewForConfig(restConfig)
 	if err != nil {
 		setupLog.Error(err, "Failed to create Kubernetes client")

@@ -103,6 +103,21 @@ spec:
         {{- if and (kindIs "map" .Values.manager.envOverrides) (hasKey .Values.manager.envOverrides "SMTP_CONFIGMAP_NAME") }}
         {{- $smtpCMOverridden = true }}
         {{- end }}
+        {{- $caCertPath := include "user-sa-delivery-operator.smtpCACertPath" . }}
+        {{- $smtpCAOverridden := false }}
+        {{- range .Values.manager.env }}
+        {{- if eq .name "SMTP_CA_CERT_PATH" }}{{ $smtpCAOverridden = true }}{{ end }}
+        {{- end }}
+        {{- if and (kindIs "map" .Values.manager.envOverrides) (hasKey .Values.manager.envOverrides "SMTP_CA_CERT_PATH") }}
+        {{- $smtpCAOverridden = true }}
+        {{- end }}
+        {{- $smtpTLSInsecureOverridden := false }}
+        {{- range .Values.manager.env }}
+        {{- if eq .name "SMTP_TLS_INSECURE" }}{{ $smtpTLSInsecureOverridden = true }}{{ end }}
+        {{- end }}
+        {{- if and (kindIs "map" .Values.manager.envOverrides) (hasKey .Values.manager.envOverrides "SMTP_TLS_INSECURE") }}
+        {{- $smtpTLSInsecureOverridden = true }}
+        {{- end }}
         env:
         {{- if .Values.manager.env }}
         {{- toYaml .Values.manager.env | nindent 10 }}
@@ -116,6 +131,14 @@ spec:
         {{- if not $smtpCMOverridden }}
           - name: SMTP_CONFIGMAP_NAME
             value: {{ include "user-sa-delivery-operator.smtpConfigMapName" . | quote }}
+        {{- end }}
+        {{- if and (not $smtpCAOverridden) ($caCertPath) }}
+          - name: SMTP_CA_CERT_PATH
+            value: {{ $caCertPath | quote }}
+        {{- end }}
+        {{- if and (not $smtpTLSInsecureOverridden) .Values.smtp.tls.insecureSkipVerify }}
+          - name: SMTP_TLS_INSECURE
+            value: "true"
         {{- end }}
         {{- if not $webUIOverridden }}
           - name: WEB_UI_ADDR
@@ -158,9 +181,15 @@ spec:
           {}
           {{- end }}
         volumeMounts:
+          {{- if .Values.smtp.tls.caCertSecret }}
+          - mountPath: /etc/smtp/certs
+            name: smtp-ca-cert
+            readOnly: true
+          {{- end }}
           {{- if .Values.manager.extraVolumeMounts }}
           {{- toYaml .Values.manager.extraVolumeMounts | nindent 10 }}
-          {{- else }}
+          {{- end }}
+          {{- if and (not .Values.smtp.tls.caCertSecret) (not .Values.manager.extraVolumeMounts) }}
           []
           {{- end }}
       securityContext:
@@ -174,9 +203,18 @@ spec:
       terminationGracePeriodSeconds: {{ .Values.manager.terminationGracePeriodSeconds }}
       {{- end }}
       volumes:
+        {{- if .Values.smtp.tls.caCertSecret }}
+        - name: smtp-ca-cert
+          secret:
+            secretName: {{ .Values.smtp.tls.caCertSecret | quote }}
+            items:
+            - key: {{ .Values.smtp.tls.caCertKey | quote }}
+              path: {{ .Values.smtp.tls.caCertKey | quote }}
+        {{- end }}
         {{- if .Values.manager.extraVolumes }}
         {{- toYaml .Values.manager.extraVolumes | nindent 8 }}
-        {{- else }}
+        {{- end }}
+        {{- if and (not .Values.smtp.tls.caCertSecret) (not .Values.manager.extraVolumes) }}
         []
         {{- end }}
 {{- end }}
