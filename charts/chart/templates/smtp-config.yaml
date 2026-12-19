@@ -1,0 +1,23 @@
+{{- if .Values.smtp.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "user-sa-delivery-operator.smtpConfigMapName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    app.kubernetes.io/name: {{ include "user-sa-delivery-operator.name" . }}
+    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    control-plane: controller-manager
+data:
+  host: {{ .Values.smtp.host | quote }}
+  port: {{ .Values.smtp.port | quote }}
+  from: {{ .Values.smtp.from | quote }}
+  {{- if .Values.smtp.username }}
+  username: {{ .Values.smtp.username | quote }}
+  {{- end }}
+  {{- if .Values.smtp.password }}
+  password: {{ .Values.smtp.password | quote }}
+  {{- end }}
+{{- end }}

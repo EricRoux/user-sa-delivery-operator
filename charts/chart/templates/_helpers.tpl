@@ -84,3 +84,18 @@ Return the numeric port extracted from WEB_UI_ADDR.
 {{- $addr := include "user-sa-delivery-operator.webUIAddr" . -}}
 {{- regexFind "[0-9]+$" $addr | default "8080" -}}
 {{- end -}}
+
+{{/*
+Return the name of the SMTP ConfigMap the operator watches.
+It is read from manager.envOverrides, then manager.env, and defaults to smtp-config.
+*/}}
+{{- define "user-sa-delivery-operator.smtpConfigMapName" -}}
+{{- $name := "smtp-config" -}}
+{{- range .Values.manager.env -}}
+{{- if eq .name "SMTP_CONFIGMAP_NAME" -}}{{ $name = .value }}{{- end -}}
+{{- end -}}
+{{- if and (kindIs "map" .Values.manager.envOverrides) (hasKey .Values.manager.envOverrides "SMTP_CONFIGMAP_NAME") -}}
+{{- $name = index .Values.manager.envOverrides "SMTP_CONFIGMAP_NAME" -}}
+{{- end -}}
+{{- $name -}}
+{{- end -}}

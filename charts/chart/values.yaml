@@ -51,8 +51,6 @@ manager:
       valueFrom:
         fieldRef:
           fieldPath: metadata.namespace
-    - name: SMTP_CONFIGMAP_NAME
-      value: smtp-config
     - name: KUBE_API_SERVER
       value: ""
     - name: CLUSTER_NAME
@@ -141,6 +139,20 @@ manager:
   # pod:
   #   labels: {}
   #   annotations: {}
+
+## SMTP configuration
+##
+## The operator watches the ConfigMap named below and reloads settings
+## dynamically. Set enabled=false to create the ConfigMap manually.
+##
+smtp:
+  enabled: true
+  configMapName: smtp-config
+  host: smtp.example.com
+  port: "587"
+  username: ""
+  password: ""
+  from: sender@example.com
 
 ## RBAC configuration
 ##

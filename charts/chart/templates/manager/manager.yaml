@@ -96,6 +96,13 @@ spec:
         {{- if and (kindIs "map" .Values.manager.envOverrides) (hasKey .Values.manager.envOverrides "WEB_UI_ADDR") }}
         {{- $webUIOverridden = true }}
         {{- end }}
+        {{- $smtpCMOverridden := false }}
+        {{- range .Values.manager.env }}
+        {{- if eq .name "SMTP_CONFIGMAP_NAME" }}{{ $smtpCMOverridden = true }}{{ end }}
+        {{- end }}
+        {{- if and (kindIs "map" .Values.manager.envOverrides) (hasKey .Values.manager.envOverrides "SMTP_CONFIGMAP_NAME") }}
+        {{- $smtpCMOverridden = true }}
+        {{- end }}
         env:
         {{- if .Values.manager.env }}
         {{- toYaml .Values.manager.env | nindent 10 }}
@@ -105,6 +112,10 @@ spec:
           - name: {{ $k }}
             value: {{ $v | quote }}
         {{ end }}
+        {{- end }}
+        {{- if not $smtpCMOverridden }}
+          - name: SMTP_CONFIGMAP_NAME
+            value: {{ include "user-sa-delivery-operator.smtpConfigMapName" . | quote }}
         {{- end }}
         {{- if not $webUIOverridden }}
           - name: WEB_UI_ADDR
