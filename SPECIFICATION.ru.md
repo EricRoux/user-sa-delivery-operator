@@ -67,6 +67,8 @@ ClusterRole привязывается через namespaced RoleBinding. Раз
 | `KUBE_API_SERVER` | Нет | In-cluster endpoint | Публичный API endpoint в kubeconfig |
 | `KUBE_DASHBOARD_URL` | Нет | Пусто | Ссылка на Dashboard в письме о создании |
 | `WEB_UI_ADDR` | Нет | `:8080` | Адрес прослушивания Web UI |
+| `SMTP_CA_CERT_PATH` | Нет | Пусто | Пути к PEM-сертификатам CA, доверенным для SMTP STARTTLS, через запятую |
+| `SMTP_TLS_INSECURE` | Нет | `false` | При `true` отключает проверку сертификата SMTP (не рекомендуется) |
 
 Kustomize Deployment получает namespace через Downward API. Helm позволяет переопределить все переменные.
 
